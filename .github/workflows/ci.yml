@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  WEB_IMAGE: golfshop-web:ci
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set Up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build .NET app image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Golf.Shop
+          file: ./Golf.Shop/Golf.Shop.Web/Dockerfile
+          target: final
+          load: true
+          tags: ${{ env.WEB_IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Confirm image exists
+        run: docker image inspect ${{ env.WEB_IMAGE }}
